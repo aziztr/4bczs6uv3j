@@ -47,7 +47,7 @@
   <img id="still" src="rose.jpg" alt="">
   <video id="rose" src="rose.mp4" muted playsinline preload="auto" aria-label="A pink rose growing, its petals written with the name malek"></video>
   <video id="sway" src="loop.mp4" muted playsinline loop preload="auto" aria-hidden="true"></video>
-  <p id="to" class="line">for malek</p>
+  <p id="to" class="line">For you</p>
   <p id="hint" class="line" aria-hidden="true">tap the heart</p>
   <p id="love" class="line"></p>
   <button id="again" class="line hide">read it again</button>
@@ -60,7 +60,7 @@
 /* ---- the words: change them here ------------------------------------ */
 const NAME = "malek";
 const LETTER = ["If I could give you one thing,", "I'd let you see yourself", "the way I do."];
-const SMALL = "i love you habibi";
+const SMALL = "i love you habibi";      // appears under the rose
 const LETTER_STAYS = 4.5;      // seconds the finished letter stays open
 
 /* ---- set-up ---------------------------------------------------------- */
@@ -188,8 +188,7 @@ function ambient(t, dt) {
 /* ---- the envelope at second t after the tap (t = 0: still sealed) ------- */
 const T = { split: 1.0, flap: [.75, 1.55], rise: [1.45, 2.75], type: 2.9, pace: .062 };
 const chars = LETTER.join("").length;
-T.small = T.type + chars * T.pace + .7;
-T.done = T.small + SMALL.length * T.pace;
+T.done = T.type + chars * T.pace;
 T.burst = T.done + LETTER_STAYS;
 
 function place(t) {
@@ -253,11 +252,9 @@ function writeLetter(t, x, y) {
   };
   LETTER.forEach((line, i) => {
     if (left > 0 || i === 0)
-      type(line, Math.max(left, 0), y + H * (.24 + .185 * i), size, i === LETTER.length - 1 ? "#b3123f" : "#3a2b28");
+      type(line, Math.max(left, 0), y + H * (.36 + .185 * i), size, i === LETTER.length - 1 ? "#b3123f" : "#3a2b28");
     left -= line.length;
   });
-  if (t > T.small)
-    type(SMALL, Math.floor((t - T.small) / T.pace), y + H * .82, size * .76, "#b3123f");
   if (caret && (t < T.done || Math.sin(total * 6) > 0)) {
     ctx.fillStyle = "#3a2b28"; ctx.fillRect(caret[0], caret[1] - caret[2] * .8, 1.5, caret[2]);
   }
@@ -299,7 +296,7 @@ function openLetter() {
     if (scene === "letter") { v.pause(); v.currentTime = 0; }
   }).catch(() => {});
   $("to").classList.add("hide"); $("hint").classList.add("hide"); $("open").classList.add("hide");
-  $("read").textContent = LETTER.join(" ") + " " + SMALL;
+  $("read").textContent = LETTER.join(" ");
   go("letter");
 }
 function growRose() {
@@ -317,6 +314,7 @@ let said = 0;
 function sayLove() {
   if (said) return;
   let n = 0;
+  $("read").textContent = SMALL;
   said = setInterval(() => {
     $("love").textContent = SMALL.slice(0, ++n);
     if (n >= SMALL.length) clearInterval(said);
